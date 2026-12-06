@@ -13,7 +13,7 @@
   <a href="https://github.com/confinedtitan">
     <img src="https://img.shields.io/badge/PROFILE-confinedtitan-101827?style=for-the-badge&logo=github&logoColor=22D3EE" alt="GitHub"/>
   </a>
-  <a href="https://portfolio-five-bay-83.vercel.app/">
+  <a href="https://shamganesh.edainfront.in/">
     <img src="https://img.shields.io/badge/PORTFOLIO-Explore-101827?style=for-the-badge&logo=vercel&logoColor=22D3EE" alt="Portfolio"/>
   </a>
   <a href="https://linkedin.com/in/shamganesh-r-394969370">
