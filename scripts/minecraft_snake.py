@@ -3,7 +3,7 @@
 Minecraft contribution cave generator (v3).
 
 The contribution graph becomes an underground world: dirt and gravel for empty
-days, occasional lava, and diamond ore on every day with at least one contribution. Steve tunnels
+days, occasional lava, and ore whose tier reflects GitHub's daily contribution intensity. Steve tunnels
 to the ore on a random route, pausing to mine each block, while a Creeper trails
 his tunnel and blows up at the end. The route is different on every run.
 
@@ -13,8 +13,8 @@ Env vars:
   GH_USER        GitHub username (or pass as argv[1])
   GITHUB_TOKEN   GitHub token with read:user permission for private contribution counts\n  DEMO           set to 1 only to generate fake demo data
   OUT_DIR        output folder (default: dist)
-  STEP_SECONDS   seconds per step Steve takes (default: 0.22, higher = slower)
-  MAX_SECONDS    cap on the total loop length (default: 110)
+  STEP_SECONDS   seconds per step Steve takes (default: 0.32, higher = slower)
+  MAX_SECONDS    cap on the total loop length (default: 180)
   SEED           fix the random route (default: new route every run)
 """
 import html
@@ -32,17 +32,17 @@ USER = os.environ.get("GH_USER") or (sys.argv[1] if len(sys.argv) > 1 else "stev
 TOKEN = os.environ.get("GITHUB_TOKEN")
 DEMO = os.environ.get("DEMO") == "1"
 OUT = Path(os.environ.get("OUT_DIR", "dist"))
-STEP = float(os.environ.get("STEP_SECONDS", "0.22"))
-MAX_SECONDS = float(os.environ.get("MAX_SECONDS", "110"))
+STEP = float(os.environ.get("STEP_SECONDS", "0.32"))
+MAX_SECONDS = float(os.environ.get("MAX_SECONDS", "180"))
 SEED = os.environ.get("SEED")
 
 CELL, GAP, PX = 16, 2, 2
 PITCH = CELL + GAP
 M = 24
 GY = 52
-MINE_STEPS = 3.0     # how long Steve stands still to mine an ore block
-DELAY = 12.0         # the Creeper trails Steve by this many steps
-EXTRA = 10.0         # idle steps after the explosion before the loop resets
+MINE_STEPS = 3.8     # longer mining pause for a clearer presentation
+DELAY = 16.0         # the Creeper trails Steve by this many steps
+EXTRA = 12.0         # idle steps after the explosion before the loop resets
 
 LEVELS = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2,
           "THIRD_QUARTILE": 3, "FOURTH_QUARTILE": 4}
@@ -502,9 +502,20 @@ def main():
         print("DEMO mode: using fake contribution data", file=sys.stderr)
     else:
         total, weeks = fetch(USER, TOKEN)
-    # Any contribution that day = diamond. Contribution intensity does not change the block.
-    grid = {(w, d["weekday"]): (4 if d["contributionCount"] > 0 else 0)
-            for w, wk in enumerate(weeks) for d in wk["contributionDays"]}
+    # Map GitHub's daily contribution intensity to ore tiers:
+    # NONE = no ore, FIRST = coal, SECOND = iron, THIRD = gold, FOURTH = diamond.
+    # contributionLevel is GitHub's intensity bucket for that day's contributions.
+    grid = {}
+    for week_index, week in enumerate(weeks):
+        for day in week["contributionDays"]:
+            count = day["contributionCount"]
+            if count <= 0:
+                ore_level = 0
+            else:
+                ore_level = LEVELS.get(day.get("contributionLevel", "NONE"), 0)
+                # Defensive fallback: an active day should never become empty ore.
+                ore_level = max(1, ore_level)
+            grid[(week_index, day["weekday"])] = ore_level
     # Add occasional lava to non-contribution days. Dirt/gravel remains the default
     # texture for every other empty day. The random seed changes each workflow run.
     rnd = random.Random(SEED) if SEED else random.Random()
