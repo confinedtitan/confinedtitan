@@ -323,9 +323,9 @@ Published research on an AI-powered Fashion Recommendation System.
 
 <div align="center">
 
-  <img height="170" src="https://github-readme-stats.vercel.app/api?username=confinedtitan&show_icons=true&hide_border=true&bg_color=0B1020&title_color=22D3EE&icon_color=7C3AED&text_color=CBD5E1&rank_icon=github" alt="GitHub statistics"/>
+  <img height="170" src="./profile/stats.svg" alt="GitHub statistics"/>
 
-  <img height="170" src="https://github-readme-stats.vercel.app/api/top-langs/?username=confinedtitan&layout=compact&hide_border=true&bg_color=0B1020&title_color=22D3EE&text_color=CBD5E1&langs_count=8" alt="Top languages"/>
+  <img height="170" src="./profile/top-langs.svg" alt="Top languages"/>
 
   <br/><br/>
 
