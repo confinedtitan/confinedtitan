@@ -11,7 +11,7 @@ Pure stdlib. Outputs animated SVGs (SMIL) that work inside a GitHub README <img>
 
 Env vars:
   GH_USER        GitHub username (or pass as argv[1])
-  GITHUB_TOKEN   token for the GraphQL API (omit + set DEMO=1 for fake data)
+  GITHUB_TOKEN   GitHub token with read:user permission for private contribution counts\n  DEMO           set to 1 only to generate fake demo data
   OUT_DIR        output folder (default: dist)
   STEP_SECONDS   seconds per step Steve takes (default: 0.22, higher = slower)
   MAX_SECONDS    cap on the total loop length (default: 110)
@@ -24,12 +24,13 @@ import os
 import random
 import sys
 import urllib.request
+from datetime import datetime, timezone
 from collections import Counter
 from pathlib import Path
 
 USER = os.environ.get("GH_USER") or (sys.argv[1] if len(sys.argv) > 1 else "steve")
 TOKEN = os.environ.get("GITHUB_TOKEN")
-DEMO = os.environ.get("DEMO") == "1" or not TOKEN
+DEMO = os.environ.get("DEMO") == "1"
 OUT = Path(os.environ.get("OUT_DIR", "dist"))
 STEP = float(os.environ.get("STEP_SECONDS", "0.22"))
 MAX_SECONDS = float(os.environ.get("MAX_SECONDS", "110"))
@@ -82,20 +83,94 @@ HEART_PAL = {"r": "#d81e1e", "w": "#ff8a8a"}
 
 # ---------------------------------------------------------------- data
 def fetch(user, token):
-    q = ("query($login:String!){user(login:$login){contributionsCollection{"
-         "contributionCalendar{totalContributions weeks{contributionDays{"
-         "contributionCount contributionLevel weekday}}}}}}")
+    """Fetch the current calendar year's contribution calendar from GitHub."""
+    if not token:
+        raise RuntimeError(
+            "GITHUB_TOKEN is missing. Add GH_CONTRIBUTIONS_TOKEN to your "
+            "repository Actions secrets, or set DEMO=1 only for a test run."
+        )
+
+    now = datetime.now(timezone.utc)
+    year_start = datetime(now.year, 1, 1, tzinfo=timezone.utc)
+
+    q = """
+    query($login: String!, $from: DateTime!, $to: DateTime!) {
+      user(login: $login) {
+        contributionsCollection(from: $from, to: $to) {
+          contributionCalendar {
+            totalContributions
+            weeks {
+              contributionDays {
+                contributionCount
+                contributionLevel
+                weekday
+                date
+              }
+            }
+          }
+        }
+      }
+    }
+    """
+
+    variables = {
+        "login": user,
+        "from": year_start.isoformat().replace("+00:00", "Z"),
+        "to": now.isoformat().replace("+00:00", "Z"),
+    }
+
     req = urllib.request.Request(
         "https://api.github.com/graphql",
-        data=json.dumps({"query": q, "variables": {"login": user}}).encode(),
-        headers={"Authorization": f"bearer {token}", "Content-Type": "application/json",
-                 "User-Agent": "minecraft-contrib-snake"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        data = json.load(r)
-    if data.get("errors") or not data["data"]["user"]:
-        sys.exit(f"GraphQL error: {data.get('errors') or 'user not found'}")
-    cal = data["data"]["user"]["contributionsCollection"]["contributionCalendar"]
-    return cal["totalContributions"], cal["weeks"]
+        data=json.dumps({"query": q, "variables": variables}).encode(),
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "User-Agent": "minecraft-contribution-snake",
+        },
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=30) as response:
+            data = json.load(response)
+    except Exception as exc:
+        raise RuntimeError(f"GitHub API request failed: {exc}") from exc
+
+    if data.get("errors"):
+        raise RuntimeError(f"GitHub GraphQL error: {data['errors']}")
+
+    user_data = data.get("data", {}).get("user")
+    if not user_data:
+        raise RuntimeError(f"GitHub user not found: {user}")
+
+    cal = user_data["contributionsCollection"]["contributionCalendar"]
+    total = cal["totalContributions"]
+    weeks = cal["weeks"]
+
+    daily_total = sum(
+        day["contributionCount"]
+        for week in weeks
+        for day in week["contributionDays"]
+    )
+    active_days = sum(
+        1
+        for week in weeks
+        for day in week["contributionDays"]
+        if day["contributionCount"] > 0
+    )
+
+    print(
+        f"GitHub data for {user}: {total} contributions, "
+        f"{active_days} active days, year {now.year}"
+    )
+
+    if daily_total != total:
+        print(
+            f"WARNING: calendar total ({total}) differs from sum of daily "
+            f"counts ({daily_total}).",
+            file=sys.stderr,
+        )
+
+    return total, weeks
 
 
 def demo_data():
@@ -422,9 +497,11 @@ def build(theme_name, total, weeks, grid, P):
 
 
 def main():
-    total, weeks = demo_data() if DEMO else fetch(USER, TOKEN)
     if DEMO:
+        total, weeks = demo_data()
         print("DEMO mode: using fake contribution data", file=sys.stderr)
+    else:
+        total, weeks = fetch(USER, TOKEN)
     # Any contribution that day = diamond. Contribution intensity does not change the block.
     grid = {(w, d["weekday"]): (4 if d["contributionCount"] > 0 else 0)
             for w, wk in enumerate(weeks) for d in wk["contributionDays"]}
