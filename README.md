@@ -319,20 +319,6 @@ Published research on an AI-powered Fashion Recommendation System.
 
 </details>
 
-## `07` // GITHUB TELEMETRY
-
-<div align="center">
-
-  <img height="170" src="./profile/stats.svg" alt="GitHub statistics"/>
-
-  <img height="170" src="./profile/top-langs.svg" alt="Top languages"/>
-
-  <br/><br/>
-
-  <img width="75%" src="https://streak-stats.demolab.com/?user=confinedtitan&theme=transparent&hide_border=true&ring=7C3AED&fire=22D3EE&currStreakLabel=22D3EE&sideLabels=CBD5E1&dates=94A3B8" alt="GitHub contribution streak"/>
-
-</div>
-
 ## `08` // CONTRIBUTION MINI-GAME
 
 <div align="center">
