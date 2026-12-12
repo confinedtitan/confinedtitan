@@ -44,7 +44,7 @@
 
 ```text
 USER       : R. Shamganesh
-CLASS      : Full-Stack Developer
+CLASS      : Software Developer
 EDUCATION  : B.Tech Information Technology
 BASE       : Bangalore, India
 
@@ -63,7 +63,7 @@ NEXT LEVEL : Stronger systems + better code.
 
 **Current mission**
 
-- Ship practical full-stack products.
+- Ship practical software products.
 - Improve backend engineering.
 - Explore AI-powered workflows.
 - Level up problem-solving skills.
