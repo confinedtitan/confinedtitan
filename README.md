@@ -4,7 +4,7 @@
 
 <div align="center">
 
-  <img width="100%" src="https://capsule-render.vercel.app/api?type=venom&height=220&color=0:080B16,35:123B52,70:45217A,100:080B16&text=SHAMGANESH&fontColor=E6FBFF&fontSize=58&fontAlignY=45&desc=FULL-STACK%20ENGINEER%20%2F%2F%20AI%20BUILDER&descSize=15&descAlignY=66&animation=fadeIn" alt="Shamganesh cyberpunk developer banner"/>
+  <img width="100%" src="https://capsule-render.vercel.app/api?type=venom&height=220&color=0:080B16,35:123B52,70:45217A,100:080B16&text=SHAMGANESH&fontColor=E6FBFF&fontSize=58&fontAlignY=45&desc=Software%20ENGINEER%20%2F%2F%20AI%20BUILDER&descSize=15&descAlignY=66&animation=fadeIn" alt="Shamganesh cyberpunk developer banner"/>
 
   <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=16&duration=2600&pause=800&color=22D3EE&center=true&vCenter=true&repeat=true&width=700&height=35&lines=%3E+Building+systems%2C+not+just+interfaces;%3E+Turning+ideas+into+working+software;%3E+Exploring+AI%2C+APIs+%26+privacy-first+design;%3E+Currently+grinding+DSA+%5Bleveling+up%5D" alt="Animated developer terminal text"/>
 
